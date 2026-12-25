@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="icon" href="data:,">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>What does your money actually buy?</title>
@@ -230,7 +231,7 @@
       </div>
     </div>
   </div>
-  <p style="font-size:11px; color:#9CA3AF; text-align:center; padding-bottom:8px;">Category costs sourced from Numbeo. PPP conversion via World Bank API.</p>
+  <p style="font-size:11px; color:#9CA3AF; text-align:center; padding-bottom:8px;">Category costs are rough estimates in US dollars, sourced from Numbeo. Prices compared with the World Bank price level index (GDP), updated yearly. Exchange rates are live.</p>
 </div>
 
 <script>
@@ -256,15 +257,10 @@ const topoToIso2 = {
   "442":"LU"
 };
 
-const hardcodedPPP = {
-  US:1.00,GB:0.72,ES:0.61,BD:0.19,DE:0.74,JP:0.62,MX:0.41,NG:0.21,
-  IN:0.22,BR:0.38,AU:0.88,CA:0.85,FR:0.68,IT:0.63,ZA:0.31,CN:0.44,
-  KR:0.71,SA:0.58,TR:0.28,PL:0.47,AR:0.27,CL:0.42,CO:0.35,PE:0.33,
-  EG:0.23,MA:0.30,KE:0.25,ET:0.15,TH:0.38,VN:0.24,PH:0.28,ID:0.29,
-  PK:0.20,NP:0.18,LK:0.26,GH:0.22,SN:0.21,UG:0.18,RU:0.40,UA:0.25,
-  RO:0.43,HU:0.45,CZ:0.52,GR:0.55,PT:0.58,NO:1.20,SE:0.95,DK:0.98,
-  FI:0.90,NL:0.85,BE:0.82,CH:1.15,AT:0.82,IE:0.90,NZ:0.82,QA:0.78,AE:0.75
-};
+// World Bank 'Price level index (GDP)' (indicator PA.NUS.GDP.PLI), US = 100, divided by 100 here.
+// Format: ISO2 code: [price level, data year]. Source data last updated by the World Bank on 2026-12-16.
+// This index is published once a year, so it is stored here instead of being requested live.
+const wbPriceLevel = {AD:[0.69306,2025],AE:[0.62982,2025],AF:[0.18642,2024],AG:[0.68543,2025],AL:[0.46059,2025],AM:[0.38393,2025],AO:[0.30302,2025],AR:[0.45818,2025],AT:[0.81964,2025],AU:[0.9054,2025],AW:[0.73274,2025],AZ:[0.2838,2025],BA:[0.40189,2025],BB:[1.09493,2025],BD:[0.2558,2025],BE:[0.81352,2025],BF:[0.3736,2025],BG:[0.45732,2025],BH:[0.43096,2025],BI:[0.20332,2025],BJ:[0.34533,2025],BM:[1.18701,2025],BN:[0.34685,2025],BO:[0.39989,2025],BR:[0.45718,2025],BS:[0.92633,2025],BT:[0.23222,2025],BW:[0.37575,2025],BY:[0.2961,2025],BZ:[0.53095,2025],CA:[0.83447,2025],CD:[0.42875,2025],CF:[0.42733,2025],CG:[0.34693,2025],CH:[1.11955,2025],CI:[0.37156,2025],CL:[0.47637,2025],CM:[0.34168,2025],CN:[0.47257,2025],CO:[0.37816,2025],CR:[0.59057,2025],CU:[0.32194,2011],CV:[0.47648,2025],CW:[0.691,2025],CY:[0.64705,2025],CZ:[0.5938,2025],DE:[0.80227,2025],DJ:[0.45562,2025],DK:[0.92492,2025],DM:[0.49021,2025],DO:[0.38506,2025],DZ:[0.32556,2025],EC:[0.42522,2025],EE:[0.66054,2025],EG:[0.15273,2025],ER:[0.32759,2021],ES:[0.64521,2025],ET:[0.25754,2025],FI:[0.85223,2025],FJ:[0.4063,2025],FM:[0.96759,2025],FO:[0.94648,2025],FR:[0.7657,2025],GA:[0.40922,2025],GB:[0.89158,2025],GD:[0.5713,2025],GE:[0.33844,2025],GH:[0.37829,2025],GL:[0.74138,2023],GM:[0.26727,2025],GN:[0.36106,2025],GQ:[0.41004,2025],GR:[0.59536,2025],GT:[0.43417,2025],GW:[0.34205,2025],GY:[0.3271,2025],HK:[0.70725,2025],HN:[0.45714,2025],HR:[0.53201,2025],HT:[0.85974,2025],HU:[0.51984,2025],ID:[0.28651,2025],IE:[0.84849,2025],IL:[1.01038,2025],IN:[0.22581,2025],IQ:[0.37918,2025],IR:[0.23878,2025],IS:[1.1785,2025],IT:[0.6896,2025],JM:[0.60141,2025],JO:[0.42336,2025],JP:[0.64868,2025],KE:[0.33678,2025],KG:[0.33418,2025],KH:[0.33624,2025],KI:[0.7183,2025],KM:[0.48012,2025],KN:[0.68381,2025],KR:[0.57389,2025],KW:[0.57223,2025],KY:[1.11418,2025],KZ:[0.3318,2025],LA:[0.22328,2025],LB:[0.52606,2025],LC:[0.51426,2025],LK:[0.29312,2025],LR:[0.45926,2025],LS:[0.32867,2025],LT:[0.57987,2025],LU:[0.94066,2025],LV:[0.5703,2025],LY:[0.34636,2025],MA:[0.42027,2025],MD:[0.43118,2025],ME:[0.41829,2025],MG:[0.30471,2025],MH:[0.94237,2025],MK:[0.37422,2025],ML:[0.34141,2025],MM:[0.25627,2025],MN:[0.34178,2025],MO:[0.55422,2025],MR:[0.30538,2025],MT:[0.66344,2025],MU:[0.39086,2025],MV:[0.51042,2025],MW:[0.33323,2025],MX:[0.53692,2025],MY:[0.31639,2025],MZ:[0.38769,2025],NA:[0.40681,2025],NE:[0.34964,2025],NG:[0.12844,2025],NI:[0.34181,2025],NL:[0.84384,2025],NO:[0.90918,2025],NP:[0.24872,2025],NR:[1.03092,2025],NZ:[0.8647,2025],OM:[0.47268,2025],PA:[0.45184,2025],PE:[0.51469,2025],PG:[0.58665,2025],PH:[0.33162,2025],PK:[0.24342,2025],PL:[0.52374,2025],PR:[0.77823,2025],PS:[0.63426,2025],PT:[0.60366,2025],PW:[0.8665,2025],PY:[0.34817,2025],QA:[0.56243,2025],RO:[0.44283,2025],RS:[0.45008,2025],RU:[0.35399,2025],RW:[0.26984,2025],SA:[0.46643,2025],SB:[0.74838,2025],SC:[0.54246,2025],SD:[0.5312,2025],SE:[0.87046,2025],SG:[0.60491,2025],SI:[0.63088,2025],SK:[0.57888,2025],SL:[0.22769,2025],SM:[0.75969,2023],SN:[0.36288,2025],SO:[0.40575,2025],SR:[0.32255,2025],SS:[0.66637,2021],ST:[0.633,2025],SV:[0.40895,2025],SX:[0.76296,2025],SY:[0.21544,2022],SZ:[0.34117,2025],TC:[0.96896,2025],TD:[0.35366,2025],TG:[0.33924,2025],TH:[0.30689,2025],TJ:[0.2764,2025],TL:[0.28646,2025],TM:[0.28937,2025],TN:[0.30449,2025],TO:[0.7465,2025],TR:[0.41069,2025],TT:[0.5077,2025],TV:[1.01878,2025],TZ:[0.30122,2025],UA:[0.31028,2025],UG:[0.34587,2025],US:[1.0,2025],UY:[0.65811,2025],UZ:[0.29232,2025],VC:[0.52859,2025],VE:[0.62504,2011],VI:[0.89024,2022],VN:[0.28007,2025],VU:[0.88067,2025],WS:[0.6302,2025],XK:[0.41015,2025],YE:[0.43572,2013],ZA:[0.41989,2025],ZM:[0.32089,2025],ZW:[0.44358,2025]};
 
 const countryMeta = {
   US:{name:"United States",iso2:"US",currency:"USD",symbol:"$",costs:{rent:1800,grocery:400,coffee:5.5,meal:15}},
@@ -320,6 +316,7 @@ const categories = [
 
 const pppCache = {};
 const fxCache = {};
+const fxEstimated = {};
 
 function smartFmt(val, symbol) {
   if (val === 0) return symbol + '0';
@@ -337,31 +334,8 @@ function getIso2(topoId) {
 }
 
 async function fetchPPP(iso2) {
-  if (pppCache[iso2] !== undefined) return pppCache[iso2];
-
-  // Always use hardcoded values as the baseline —
-  // World Bank API returns LCU per international dollar which varies wildly
-  // and is not directly comparable across countries without normalisation.
-  // Our hardcoded ratios are pre-normalised and verified.
-  const fb = hardcodedPPP[iso2];
-  if (fb) { pppCache[iso2] = -fb; return fb; }
-
-  // Only try World Bank API if no hardcoded value exists
-  const wbUrl = `https://api.worldbank.org/v2/country/${iso2}/indicator/PA.NUS.PPP?format=json&mrv=1`;
-  const endpoints = [
-    wbUrl,
-    `https://corsproxy.io/?${encodeURIComponent(wbUrl)}`,
-    `https://api.allorigins.win/raw?url=${encodeURIComponent(wbUrl)}`
-  ];
-  for (const url of endpoints) {
-    try {
-      const r = await fetch(url);
-      const j = await r.json();
-      const v = j[1]?.[0]?.value;
-      if (v && v > 0) { pppCache[iso2] = v; return v; }
-    } catch(e) {}
-  }
-  return null;
+  const row = wbPriceLevel[iso2];
+  return row ? row[0] : null;
 }
 
 const fallbackFX = {
@@ -386,22 +360,20 @@ async function fetchFX(from, to) {
   if (from === to) return 1;
   const k = from+'_'+to;
   if (fxCache[k]) return fxCache[k];
-  const apis = [
-    `https://api.exchangerate.host/convert?from=${from}&to=${to}&amount=1`,
-    `https://open.er-api.com/v6/latest/${from}`,
-  ];
   try {
-    const r = await fetch(apis[0]);
-    const j = await r.json();
-    if (j.result > 0) { fxCache[k] = j.result; return j.result; }
-  } catch(e) {}
-  try {
-    const r = await fetch(apis[1]);
+    const r = await fetch(`https://open.er-api.com/v6/latest/${from}`);
     const j = await r.json();
     if (j.rates && j.rates[to] > 0) { fxCache[k] = j.rates[to]; return j.rates[to]; }
-  } catch(e) {}
+  } catch(e) { console.warn('Exchange rate source 1 failed:', e); }
+  try {
+    const r = await fetch(`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/${from.toLowerCase()}.json`);
+    const j = await r.json();
+    const v = j[from.toLowerCase()]?.[to.toLowerCase()];
+    if (v > 0) { fxCache[k] = v; return v; }
+  } catch(e) { console.warn('Exchange rate source 2 failed:', e); }
   const fb = getFallbackRate(from, to);
   fxCache[k] = fb;
+  fxEstimated[k] = true;
   return fb;
 }
 
@@ -446,7 +418,6 @@ async function renderResults() {
 
   const ppp1 = Math.abs(ppp1raw);
   const ppp2 = Math.abs(ppp2raw);
-  const usedFallback = false; // hardcoded PPP values are verified and reliable
   const fxUsed = fxRate || 1;
   const pppRatio = ppp1 / ppp2;
   const fxAmt = amt * fxUsed;
@@ -476,15 +447,17 @@ async function renderResults() {
   } else {
     // TO country is more expensive — your money goes less far
     const costPct = Math.round((1 - pppRatio) * 100);
+    const inv = 1 / pppRatio;
+    const dearer = inv >= 2 ? `${inv.toFixed(1)}× more expensive` : `${Math.round((inv - 1) * 100)}% more expensive`;
     badgeText = `${costPct}% less buying power`;
-    gapDesc = `But that ${smartFmt(fxAmt, sel2.symbol)} goes <strong>less far</strong> than it looks — because ${sel2.name} is <strong>${costPct}% more expensive</strong> than ${sel1.name} in real terms.`;
+    gapDesc = `But that ${smartFmt(fxAmt, sel2.symbol)} goes <strong>less far</strong> than it looks — because ${sel2.name} is <strong>${dearer}</strong> than ${sel1.name} in real terms.`;
   }
 
   let html = `<div class="story-card">
     <div class="story-step">
       <div class="story-step-label">Step 1 — Exchange rate</div>
       <div class="story-step-num">${smartFmt(amt, sel1.symbol)} ${sel1.currency} → ${smartFmt(fxAmt, sel2.symbol)} ${sel2.currency}</div>
-      <div class="story-step-sub">This is what your bank gives you.${fxRate ? '' : ' <span style="color:#F97316;">(estimated rate)</span>'}</div>
+      <div class="story-step-sub">This is what your bank gives you.${fxEstimated[sel1.currency+'_'+sel2.currency] ? ' <span style="color:#F97316;">(estimated rate, live rate unavailable)</span>' : ''}</div>
     </div>
     <div class="story-divider">
       <div class="story-divider-line"></div>
@@ -502,8 +475,9 @@ async function renderResults() {
     </div>
   </div>`;
 
-  if (usedFallback) {
-    html += `<div class="status-row"><div class="status-dot fallback"></div><span>PPP estimates used — World Bank API unavailable in this environment</span></div>`;
+  const oldData = [sel1, sel2].filter(c => wbPriceLevel[c.iso2] && wbPriceLevel[c.iso2][1] < 2023);
+  if (oldData.length) {
+    html += `<div class="status-row"><div class="status-dot fallback"></div><span>${oldData.map(c => c.name + ' price data is from ' + wbPriceLevel[c.iso2][1]).join('. ')}. The World Bank has no newer figure.</span></div>`;
   }
 
   categories.forEach(cat => {
@@ -517,11 +491,11 @@ async function renderResults() {
       <div class="cat-values">
         <div class="cat-val from">
           <div class="country-label">${sel1.name}</div>
-          <div class="price">${sel1.symbol}${v1}${cat.unit}</div>
+          <div class="price">$${v1}${cat.unit}</div>
         </div>
         <div class="cat-val to">
           <div class="country-label">${sel2.name}</div>
-          <div class="price">${sel2.symbol}${v2}${cat.unit}</div>
+          <div class="price">$${v2}${cat.unit}</div>
         </div>
       </div>
       <div class="bar-track"><div class="bar-fill" style="width:${bw}%;background:${barColor};"></div></div>
@@ -706,8 +680,7 @@ async function initGlobe() {
     .onPolygonClick(feat => {
       const iso2 = feat.properties.iso2;
       if (iso2) handleCountryClick(iso2);
-    })
-    .polygonTransitionDuration(250);
+    });
 
   // Step 6: assign to module-level variable AFTER chain is complete
   globeInstance = g;
